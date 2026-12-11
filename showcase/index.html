@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Interactive 3D CAD viewer, 2D FEA stress simulator, BOM, and SendCutSend fabrication files for a tool-free 0.250&quot; A36 steel doorway pullup bar riser &amp; 30° wide-grip extension." />
+<meta property="og:title" content="Doorway Pullup Bar Riser &amp; Wide-Grip Bracket — Engineering Showcase" />
+<meta property="og:description" content="0.250&quot; A36 laser-cut steel riser + 1&quot; Sch 40 pipe with 30° wide-grip wings. SF 4.64× at 400 lb dynamic load. Interactive 3D CAD + FEA." />
+<meta property="og:image" content="assets/hero_assembly_iso.png" />
+<meta property="og:type" content="website" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1017'/%3E%3Cpath d='M5 18l5-4h12l5 4' stroke='%2338bdf8' stroke-width='3' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='11' cy='14' r='2.4' fill='%2334d399'/%3E%3Ccircle cx='21' cy='14' r='2.4' fill='%2334d399'/%3E%3C/svg%3E" />
+<title>Doorway Pullup Bar Riser &amp; Wide-Grip Bracket — Engineering Showcase</title>
+<style>
+  :root {
+    --bg: #0c1017;
+    --bg-elev: #141b26;
+    --bg-card: #192231;
+    --bg-hover: #202c3f;
+    --border: #2a3950;
+    --text: #e8eef7;
+    --muted: #93a6c2;
+    --accent: #38bdf8;
+    --accent-2: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: radial-gradient(1200px 600px at 15% -10%, #16243b 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Sticky Nav */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(12, 16, 23, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1240px; margin: 0 auto; padding: 0.75rem 1.5rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1rem; letter-spacing: 0.02em;
+  }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2); }
+  .nav-links { display: flex; gap: 1.15rem; flex-wrap: wrap; font-size: 0.9rem; }
+  .nav-links a { color: var(--muted); font-weight: 500; transition: color 0.15s; }
+  .nav-links a:hover { color: var(--text); text-decoration: none; }
+  .pill {
+    font-family: var(--mono); font-size: 0.78rem; padding: 0.25rem 0.65rem; border-radius: 999px;
+    background: rgba(52, 211, 153, 0.14); color: var(--accent-2); border: 1px solid rgba(52, 211, 153, 0.35);
+  }
+
+  /* Layout */
+  main { max-width: 1240px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+  section { margin-top: 3.5rem; scroll-margin-top: 76px; }
+  .sec-head {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    margin-bottom: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem;
+  }
+  .sec-head h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+  .sec-sub { color: var(--muted); font-size: 0.92rem; }
+
+  /* Hero — Full-Width Big Interactive 3D CAD Stage */
+  .hero-stack { display: flex; flex-direction: column; gap: 1.25rem; }
+  .viewer-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .viewer-topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+    padding: 0.7rem 1rem; background: var(--bg-elev); border-bottom: 1px solid var(--border);
+  }
+  .viewer-group { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .viewer-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-right: 0.25rem; font-weight: 700; }
+  .viewer-stage {
+    position: relative; background: radial-gradient(circle at 50% 42%, #1d283a 0%, #0d131d 72%);
+    height: min(68vh, 640px); min-height: 460px; width: 100%;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .viewer-card:fullscreen .viewer-stage { height: calc(100vh - 104px); max-height: none; }
+  #gl-canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
+  #gl-canvas:active { cursor: grabbing; }
+  .viewer-img { width: 100%; height: 100%; object-fit: contain; display: none; }
+  .hud-hint {
+    position: absolute; top: 0.85rem; left: 0.9rem;
+    background: rgba(12, 16, 23, 0.74); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.09); border-radius: 8px;
+    padding: 0.35rem 0.7rem; font-family: var(--mono); font-size: 0.74rem; color: #b7c8e0;
+    pointer-events: none;
+  }
+  .hud-stats {
+    position: absolute; top: 0.85rem; right: 0.9rem;
+    background: rgba(12, 16, 23, 0.74); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.09); border-radius: 8px;
+    padding: 0.35rem 0.7rem; font-family: var(--mono); font-size: 0.73rem; color: var(--accent-2);
+    pointer-events: none;
+  }
+  .viewer-caption {
+    position: absolute; bottom: 0.85rem; left: 0.9rem; right: 0.9rem;
+    background: rgba(12, 16, 23, 0.82); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
+    padding: 0.45rem 0.8rem; font-size: 0.84rem; color: var(--text);
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .viewer-tabs {
+    display: flex; gap: 0.45rem; padding: 0.65rem 1rem; background: var(--bg-elev);
+    border-top: 1px solid var(--border); overflow-x: auto; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  }
+  .vtab {
+    cursor: pointer; background: var(--bg-card); color: var(--muted);
+    border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.75rem;
+    font-size: 0.8rem; font-weight: 600; transition: all 0.15s; white-space: nowrap;
+  }
+  .vtab:hover { color: var(--text); border-color: var(--accent); }
+  .vtab.active { background: rgba(56, 189, 248, 0.18); color: var(--accent); border-color: var(--accent); }
+  .vtab.green.active { background: rgba(52, 211, 153, 0.18); color: var(--accent-2); border-color: var(--accent-2); }
+
+  .hero-summary {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.35rem 1.5rem; display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.5rem; align-items: center;
+  }
+  @media (max-width: 960px) { .hero-summary { grid-template-columns: 1fr; } }
+  .hero-summary h1 { font-size: 1.7rem; line-height: 1.2; letter-spacing: -0.02em; }
+  .hero-summary p { color: var(--muted); font-size: 0.93rem; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
+  .kpi {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.85rem;
+  }
+  .kpi-label { font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi-val { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; margin-top: 0.2rem; }
+  .kpi-val.good { color: var(--accent-2); }
+  .kpi-val.blue { color: var(--accent); }
+  .badge-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .badge {
+    font-family: var(--mono); font-size: 0.74rem; padding: 0.25rem 0.55rem; border-radius: 6px;
+    background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.28); color: #bae6fd;
+  }
+
+  /* Parts Explorer */
+  .parts-layout { display: grid; grid-template-columns: 320px 1fr; gap: 1.25rem; }
+  @media (max-width: 900px) { .parts-layout { grid-template-columns: 1fr; } }
+  .part-list { display: flex; flex-direction: column; gap: 0.6rem; }
+  .part-btn {
+    text-align: left; cursor: pointer; background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.85rem 1rem; color: var(--text); transition: all 0.15s;
+  }
+  .part-btn:hover { background: var(--bg-hover); border-color: #3e5476; }
+  .part-btn.active { background: rgba(56, 189, 248, 0.12); border-color: var(--accent); }
+  .part-btn-top { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 0.93rem; }
+  .part-qty { font-family: var(--mono); font-size: 0.76rem; color: var(--accent); }
+  .part-btn-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .part-detail {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.35rem; display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.25rem; align-items: center;
+  }
+  @media (max-width: 780px) { .part-detail { grid-template-columns: 1fr; } }
+  .part-img-box {
+    background: #0d131d; border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    aspect-ratio: 16 / 10; display: flex; align-items: center; justify-content: center;
+  }
+  .part-img-box img { width: 100%; height: 100%; object-fit: contain; }
+  .spec-table { width: 100%; border-collapse: collapse; margin-top: 0.85rem; font-size: 0.86rem; }
+  .spec-table td { padding: 0.42rem 0; border-bottom: 1px solid rgba(42, 57, 80, 0.65); }
+  .spec-table td:first-child { color: var(--muted); width: 42%; }
+  .spec-table td:last-child { font-family: var(--mono); text-align: right; }
+
+  /* Interactive FEA Simulator */
+  .fea-wrap {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.35rem;
+  }
+  .fea-controls {
+    display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.25rem; align-items: center;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+  }
+  @media (max-width: 860px) { .fea-controls { grid-template-columns: 1fr; } }
+  .slider-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .slider-val { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px; }
+  .preset-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.55rem; }
+  .btn-sm {
+    cursor: pointer; background: var(--bg-card); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 7px; padding: 0.35rem 0.65rem; font-size: 0.78rem; font-weight: 600; transition: all 0.15s;
+  }
+  .btn-sm:hover { color: var(--text); border-color: var(--accent); }
+  .btn-sm.active { background: rgba(56, 189, 248, 0.18); color: var(--accent); border-color: var(--accent); }
+
+  .fea-body { display: grid; grid-template-columns: 1.55fr 1fr; gap: 1.25rem; align-items: start; }
+  @media (max-width: 980px) { .fea-body { grid-template-columns: 1fr; } }
+
+  /* Split Comparison Wipe */
+  .compare-box {
+    position: relative; background: #141923; border: 1px solid var(--border); border-radius: 12px;
+    overflow: hidden; aspect-ratio: 1600 / 960; user-select: none;
+  }
+  .compare-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .compare-top { position: absolute; inset: 0; overflow: hidden; }
+  .compare-handle {
+    position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; cursor: ew-resize;
+    box-shadow: 0 0 12px rgba(0,0,0,0.8); z-index: 5; display: none;
+  }
+  .compare-knob {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #06121f;
+    font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .compare-tag {
+    position: absolute; top: 0.6rem; padding: 0.25rem 0.6rem; border-radius: 6px;
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+    background: rgba(12, 16, 23, 0.84); border: 1px solid var(--border); z-index: 4; display: none;
+  }
+  .compare-tag.left { left: 0.6rem; color: var(--accent-2); }
+  .compare-tag.right { right: 0.6rem; color: var(--warn); }
+
+  /* Live Stress Metrics */
+  .metrics-col { display: flex; flex-direction: column; gap: 0.7rem; }
+  .metric-card {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem 0.9rem;
+  }
+  .metric-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 0.82rem; }
+  .metric-name { color: var(--muted); font-weight: 600; }
+  .metric-num { font-family: var(--mono); font-weight: 700; font-size: 0.95rem; }
+  .bar-track { height: 7px; background: #0c1017; border-radius: 99px; overflow: hidden; margin-top: 0.45rem; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 0.15s ease, background 0.15s ease; }
+  .metric-foot { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); margin-top: 0.3rem; font-family: var(--mono); }
+
+  /* BOM Table */
+  .bom-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  table.bom { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  table.bom th {
+    text-align: left; background: var(--bg-elev); color: var(--muted); font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.06em; padding: 0.8rem 1rem; border-bottom: 1px solid var(--border);
+  }
+  table.bom td { padding: 0.8rem 1rem; border-bottom: 1px solid rgba(42, 57, 80, 0.55); vertical-align: middle; }
+  table.bom tr.excluded td { opacity: 0.42; text-decoration: line-through; }
+  .num { font-family: var(--mono); text-align: right; white-space: nowrap; }
+  .bom-footer {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+    padding: 1rem 1.25rem; background: var(--bg-elev); border-top: 1px solid var(--border);
+  }
+  .bom-total { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; color: var(--accent-2); }
+
+  /* Assembly Checklist */
+  .asm-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.25rem; }
+  @media (max-width: 920px) { .asm-grid { grid-template-columns: 1fr; } }
+  .step-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 11px;
+    padding: 0.9rem 1.05rem; display: flex; gap: 0.85rem; align-items: flex-start;
+    cursor: pointer; transition: all 0.15s; margin-bottom: 0.65rem;
+  }
+  .step-card:hover { border-color: #3f587b; background: var(--bg-hover); }
+  .step-card.done { border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.06); }
+  .step-card input { margin-top: 0.25rem; width: 17px; height: 17px; accent-color: var(--accent-2); cursor: pointer; }
+  .step-title { font-weight: 700; font-size: 0.93rem; }
+  .step-desc { font-size: 0.84rem; color: var(--muted); margin-top: 0.2rem; }
+
+  .progress-box {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem;
+    display: flex; flex-direction: column; gap: 1rem;
+  }
+
+  /* File Links Grid */
+  .files-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+  .file-group {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem 1.2rem;
+  }
+  .file-group h3 { font-size: 0.95rem; margin-bottom: 0.65rem; color: var(--accent); }
+  .file-group ul { list-style: none; display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.84rem; }
+  .file-group li { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+  .file-group a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .file-tag { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); flex-shrink: 0; }
+  footer {
+    max-width: 1240px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem;
+    border-top: 1px solid var(--border); color: var(--muted); font-size: 0.84rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-dot"></span> Pullup Bar Riser &amp; Wide-Grip Bracket</div>
+    <div class="nav-links">
+      <a href="#overview">Overview</a>
+      <a href="#parts">Parts</a>
+      <a href="#fea">FEA Stress Sim</a>
+      <a href="#bom">BOM &amp; Cost</a>
+      <a href="#assembly">Assembly</a>
+      <a href="#files">Project Files</a>
+      <a href="https://github.com/jacob-kydd/pullup-bracket" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+    <span class="pill" id="nav-sf">SF 4.64× @ 400 lb</span>
+  </div>
+</nav>
+
+<main>
+  <!-- OVERVIEW + BIG INTERACTIVE 3D CAD VIEWPORT -->
+  <section id="overview" style="margin-top:0;">
+    <div class="hero-stack">
+      <div class="viewer-card" id="viewer-card">
+        <div class="viewer-topbar">
+          <div class="viewer-group">
+            <span class="viewer-label">3D Model</span>
+            <button class="vtab active" data-scene="full">Full Doorway Assembly</button>
+            <button class="vtab" data-scene="weldment">Weldment Only</button>
+            <button class="vtab" data-scene="bracket">Single Bracket + Cradle</button>
+            <button class="vtab" data-photo="assets/doorway_mockup_photo.jpg">Real Doorway Photo</button>
+          </div>
+          <div class="viewer-group" id="cam-controls">
+            <span class="viewer-label">Camera</span>
+            <button class="vtab" data-cam="iso">Iso</button>
+            <button class="vtab" data-cam="front">Front</button>
+            <button class="vtab" data-cam="side">Side</button>
+            <button class="vtab" data-cam="top">Top</button>
+            <button class="vtab" data-cam="back">Back</button>
+          </div>
+        </div>
+
+        <div class="viewer-stage">
+          <canvas id="gl-canvas"></canvas>
+          <img id="photo-view" class="viewer-img" src="assets/doorway_mockup_photo.jpg" alt="Real Doorway Photo" />
+          <div class="hud-hint" id="hud-hint">Left-drag: Spin · Scroll: Zoom · Right-drag / Shift+drag: Pan · Double-click: Reset</div>
+          <div class="hud-stats" id="hud-stats">WebGL 3D · 16 Bodies · 108,852 Tris</div>
+          <div class="viewer-caption" id="hero-cap">
+            <span>Interactive 3D CAD model — 31.5″ doorway, 26″ bracket spacing, 0.250″ A36 brackets, 1″ Sch 40 pipe + 30° wide-grip wings.</span>
+          </div>
+        </div>
+
+        <div class="viewer-tabs">
+          <div class="viewer-group">
+            <button class="vtab green" id="btn-spin">Auto-Spin: Off</button>
+            <button class="vtab green" id="btn-ghost">Doorway X-Ray: Off</button>
+            <button class="vtab" id="btn-reset">Reset View</button>
+          </div>
+          <div class="viewer-group">
+            <button class="vtab" id="btn-fullscreen">Fullscreen ⛶</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-summary">
+        <div>
+          <div class="badge-row" style="margin-bottom:0.6rem;">
+            <span class="badge">0.250″ A36 STEEL</span>
+            <span class="badge">1″ SCH 40 PIPE</span>
+            <span class="badge">SENDCUTSEND READY</span>
+            <span class="badge">TOOL-FREE MOUNT</span>
+          </div>
+          <h1>Doorway Pullup Bar Riser &amp; Wide-Grip Extension</h1>
+          <p style="margin-top:0.5rem;">
+            Raises an existing Ø24.4 mm doorway pullup bar by <strong>93.7 mm (3.7″)</strong> and extends forward <strong>134.9 mm (5.3″)</strong>
+            to clear the doorway trim for full-range pullups plus <strong>30° angled wide-grip wings</strong>.
+            Rigid-body installation verified (3-DOF BFS): tilts <code>6°</code> to mount onto the fixed doorway bar in 3 seconds with zero hardware.
+          </p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Safety Factor (400 lb dyn)</div>
+            <div class="kpi-val good">4.64× – 5.54×</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Max Tip Deflection</div>
+            <div class="kpi-val blue">0.145 mm (0.006″)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">SendCutSend Cut Cost</div>
+            <div class="kpi-val">$51.74 (4 pcs)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Total Weldment Weight</div>
+            <div class="kpi-val">~9.5 lb (4.3 kg)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTS EXPLORER -->
+  <section id="parts">
+    <div class="sec-head">
+      <div>
+        <h2>Parts &amp; Fabrication Specs</h2>
+        <div class="sec-sub">Click any component to inspect dimensions, material specs, and tolerances.</div>
+      </div>
+    </div>
+    <div class="parts-layout">
+      <div class="part-list" id="part-list"></div>
+      <div class="part-detail" id="part-detail"></div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE FEA STRESS SIMULATOR -->
+  <section id="fea">
+    <div class="sec-head">
+      <div>
+        <h2>Interactive 2D FEA Stress Heat Map Simulator</h2>
+        <div class="sec-sub">6,926 bilinear Q4 elements (multi-thickness welded assembly: 6.35 mm bracket + 20 mm cradle + 50 mm header pad) · Unilateral contact · A36 steel (σ<sub>y</sub> = 250 MPa)</div>
+      </div>
+    </div>
+
+    <div class="fea-wrap">
+      <div class="fea-controls">
+        <div>
+          <div class="slider-row">
+            <span style="font-weight:600; font-size:0.9rem;">Total Pullup Load (Both Brackets Combined)</span>
+            <span class="slider-val" id="load-display">400 lb (1,780 N)</span>
+          </div>
+          <input type="range" id="load-slider" min="100" max="600" step="10" value="400" />
+          <div class="preset-row">
+            <button class="btn-sm" data-load="180">180 lb Static</button>
+            <button class="btn-sm" data-load="250">250 lb Weighted</button>
+            <button class="btn-sm active" data-load="400">400 lb Dynamic (2×)</button>
+            <button class="btn-sm" data-load="550">550 lb Heavy Kipping</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-weight:600; font-size:0.9rem; margin-bottom:0.45rem;">Heat Map View Mode</div>
+          <div class="preset-row" style="margin-top:0;">
+            <button class="btn-sm active" data-mode="cradle">Welded 1″ Cradle</button>
+            <button class="btn-sm" data-mode="nocradle">No Cradle (Ø25 mm)</button>
+            <button class="btn-sm" data-mode="compare">Split Compare ⇄</button>
+          </div>
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:0.55rem;" id="mode-note">
+            Showing welded 1″ Sch 40 half-pipe cradle (Ø33.8 mm notch) — 3.15× lower bearing stress on the doorway bar.
+          </div>
+        </div>
+      </div>
+
+      <div class="fea-body">
+        <div class="compare-box" id="compare-box">
+          <img id="img-base" src="assets/fea_stress_heatmap_no_cradle.png" alt="FEA Stress Heat Map Base" />
+          <div class="compare-top" id="compare-top">
+            <img id="img-top" src="assets/fea_stress_heatmap.png" alt="FEA Stress Heat Map Top" />
+          </div>
+          <span class="compare-tag left" id="tag-left">WITH WELDED 1″ CRADLE</span>
+          <span class="compare-tag right" id="tag-right">NO CRADLE (Ø25 MM NOTCH)</span>
+          <div class="compare-handle" id="compare-handle">
+            <div class="compare-knob">⇄</div>
+          </div>
+        </div>
+
+        <div class="metrics-col" id="fea-metrics"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE BOM & COST -->
+  <section id="bom">
+    <div class="sec-head">
+      <div>
+        <h2>Bill of Materials &amp; Cost Estimator</h2>
+        <div class="sec-sub">Toggle optional shop items to calculate exact build cost and total assembly weight.</div>
+      </div>
+    </div>
+    <div class="bom-card">
+      <table class="bom">
+        <thead>
+          <tr>
+            <th style="width:40px;">Use</th>
+            <th>Component</th>
+            <th>Specification / Source</th>
+            <th class="num">Qty</th>
+            <th class="num">Weight</th>
+            <th class="num">Est. Cost</th>
+          </tr>
+        </thead>
+        <tbody id="bom-body"></tbody>
+      </table>
+      <div class="bom-footer">
+        <div style="font-size:0.86rem; color:var(--muted);">
+          Total Steel Weight: <strong id="bom-weight" style="color:var(--text); font-family:var(--mono);"></strong>
+          &nbsp;·&nbsp; SendCutSend Parts: <strong style="color:var(--text); font-family:var(--mono);">$51.74</strong>
+        </div>
+        <div>
+          <span style="font-size:0.8rem; color:var(--muted); margin-right:0.6rem;">ESTIMATED TOTAL</span>
+          <span class="bom-total" id="bom-total">$0.00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASSEMBLY & WELDING CHECKLIST -->
+  <section id="assembly">
+    <div class="sec-head">
+      <div>
+        <h2>Welding, Assembly &amp; Test-Fit Guide</h2>
+        <div class="sec-sub">Check off each build step as you go (progress saves automatically in your browser).</div>
+      </div>
+    </div>
+    <div class="asm-grid">
+      <div id="asm-steps"></div>
+      <div class="progress-box">
+        <div>
+          <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:0.4rem;">
+            <span>Build Progress</span>
+            <span id="asm-pct" style="font-family:var(--mono); color:var(--accent-2);">0%</span>
+          </div>
+          <div class="bar-track" style="height:10px;">
+            <div class="bar-fill" id="asm-bar" style="width:0%; background:var(--accent-2);"></div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-elev); border:1px solid var(--border); border-radius:10px; padding:0.9rem;">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--accent); margin-bottom:0.5rem;">Key Welding &amp; Cut Dimensions</div>
+          <table class="spec-table" style="margin-top:0;">
+            <tr><td>Center Pipe Length</td><td>28.0″ (711 mm)</td></tr>
+            <tr><td>Bracket Center Spacing</td><td>26.0″ (660.4 mm)</td></tr>
+            <tr><td>Wide-Grip Wing Length</td><td>7.0″ (178 mm) × 2</td></tr>
+            <tr><td>Wing Miter Cut Angle</td><td>15° each end (30° bend)</td></tr>
+            <tr><td>Half-Pipe Bar Cradles</td><td>0.80″ (20 mm) × 2</td></tr>
+            <tr><td>Header Pad Tab Clearance</td><td>0.25 mm (self-squaring)</td></tr>
+          </table>
+        </div>
+
+        <div style="background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.28); border-radius:10px; padding:0.85rem; font-size:0.83rem; color:#cfe8fb;">
+          <strong>3D-Print Before Ordering Steel:</strong> Drop all 3 zero-support <code>.3mf</code> files onto your Bambu A1 bed (bracket + header pad + 20 mm 1″ pipe cradle mockup) to verify real doorway clearance and fitment in ~45 minutes before placing your SendCutSend order.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILES -->
+  <section id="files">
+    <div class="sec-head">
+      <div>
+        <h2>Project Files &amp; Exports</h2>
+        <div class="sec-sub">Direct links to CAD assemblies, SendCutSend cut files, and Bambu A1 print mockups.</div>
+      </div>
+    </div>
+    <div class="files-grid">
+      <div class="file-group">
+        <h3>SendCutSend Laser Cut (0.250″ A36 Steel)</h3>
+        <ul>
+          <li><a href="../exports/sendcutsend/sendcutsend_pullup_bracket_1in_pipe_0.25in.step" download>sendcutsend_pullup_bracket_1in_pipe_0.25in.step</a><span class="file-tag">QTY 2</span></li>
+          <li><a href="../exports/sendcutsend/sendcutsend_pullup_bracket_1in_pipe_mm.dxf" download>sendcutsend_pullup_bracket_1in_pipe_mm.dxf</a><span class="file-tag">2D DXF</span></li>
+          <li><a href="../exports/sendcutsend/sendcutsend_header_pad_0.25in.step" download>sendcutsend_header_pad_0.25in.step</a><span class="file-tag">QTY 2</span></li>
+          <li><a href="../exports/sendcutsend/sendcutsend_header_pad_mm.dxf" download>sendcutsend_header_pad_mm.dxf</a><span class="file-tag">2D DXF</span></li>
+        </ul>
+      </div>
+      <div class="file-group">
+        <h3>Bambu A1 3D-Print Mockups (.3mf)</h3>
+        <ul>
+          <li><a href="../exports/print/pullup_bracket_1in_pipe_0.25in.3mf" download>pullup_bracket_1in_pipe_0.25in.3mf</a><span class="file-tag">6.35 MM</span></li>
+          <li><a href="../exports/print/header_pad_0.25in.3mf" download>header_pad_0.25in.3mf</a><span class="file-tag">SNAP FIT</span></li>
+          <li><a href="../exports/print/bar_cradle_1in_pipe_20mm.3mf" download>bar_cradle_1in_pipe_20mm.3mf</a><span class="file-tag">PIPE CRADLE</span></li>
+          <li><a href="../exports/print/pullup_bracket_1in_pipe_2layer_0.6mm.3mf" download>pullup_bracket_1in_pipe_2layer_0.6mm.3mf</a><span class="file-tag">2-LAYER</span></li>
+          <li><a href="../exports/print/pullup_bracket_1in_pipe_assembled_mockup.3mf" download>pullup_bracket_1in_pipe_assembled_mockup.3mf</a><span class="file-tag">FULL SET</span></li>
+        </ul>
+      </div>
+      <div class="file-group">
+        <h3>SolidCraft Parametric CAD &amp; FEA</h3>
+        <ul>
+          <li><a href="../cad/pullup_bracket_assembly_1in_pipe.sc" download>pullup_bracket_assembly_1in_pipe.sc</a><span class="file-tag">MAIN CAD</span></li>
+          <li><a href="assets/fea_stress_heatmap.png" target="_blank" rel="noopener">fea_stress_heatmap.png</a><span class="file-tag">CRADLE FEA</span></li>
+          <li><a href="assets/fea_stress_heatmap_no_cradle.png" target="_blank" rel="noopener">fea_stress_heatmap_no_cradle.png</a><span class="file-tag">NO-CRADLE</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Doorway Pullup Bar Riser &amp; Wide-Grip Extension · Designed in SolidCraft · 0.250″ A36 Steel</span>
+  <span><a href="https://github.com/jacob-kydd/pullup-bracket" target="_blank" rel="noopener">github.com/jacob-kydd/pullup-bracket</a> · MIT License</span>
+</footer>
+
+<script src="assets/model_data.js"></script>
+<script>
+// 1. Interactive WebGL 3D CAD Viewer (100% offline, zero dependencies, orbit + zoom + pan + X-Ray + presets)
+(function init3DViewer() {
+  const canvas = document.getElementById('gl-canvas');
+  const photoView = document.getElementById('photo-view');
+  const hudHint = document.getElementById('hud-hint');
+  const hudStats = document.getElementById('hud-stats');
+  const heroCap = document.getElementById('hero-cap');
+  const viewerCard = document.getElementById('viewer-card');
+  const camControls = document.getElementById('cam-controls');
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: false });
+
+  if (!gl || !window.CAD_ASSEMBLY) {
+    hudStats.textContent = 'WebGL unavailable — showing static preview';
+    canvas.style.display = 'none';
+    photoView.src = 'assets/hero_assembly_iso.png';
+    photoView.style.display = 'block';
+    return;
+  }
+
+  // Enable 32-bit index support if needed
+  gl.getExtension('OES_element_index_uint');
+
+  const vsSrc = `
+    attribute vec3 aPos;
+    attribute vec3 aNrm;
+    uniform mat4 uMVP;
+    uniform mat4 uModel;
+    varying vec3 vNrm;
+    varying vec3 vWorld;
+    void main() {
+      vec4 w = uModel * vec4(aPos, 1.0);
+      vWorld = w.xyz;
+      vNrm = normalize(aNrm);
+      gl_Position = uMVP * w;
+    }`;
+  const fsSrc = `
+    precision mediump float;
+    varying vec3 vNrm;
+    varying vec3 vWorld;
+    uniform vec3 uCamPos;
+    uniform vec3 uColor;
+    uniform float uSpec;
+    uniform float uShininess;
+    uniform float uAlpha;
+    void main() {
+      vec3 N = normalize(gl_FrontFacing ? vNrm : -vNrm);
+      vec3 V = normalize(uCamPos - vWorld);
+      vec3 L1 = normalize(vec3(0.55, 0.78, 0.65));  // warm key light
+      vec3 L2 = normalize(vec3(-0.70, 0.45, 0.35)); // cool fill light
+      vec3 L3 = normalize(vec3(-0.20, -0.35, -0.90));// rim light
+      float d1 = max(dot(N, L1), 0.0);
+      float d2 = max(dot(N, L2), 0.0);
+      float d3 = max(dot(N, L3), 0.0);
+      vec3 H1 = normalize(L1 + V);
+      vec3 H2 = normalize(L2 + V);
+      float s1 = pow(max(dot(N, H1), 0.0), uShininess) * uSpec;
+      float s2 = pow(max(dot(N, H2), 0.0), uShininess * 0.6) * uSpec * 0.35;
+      float hemi = 0.28 + 0.14 * N.y;
+      float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.14 * uSpec;
+      vec3 col = uColor * (hemi + d1 * 0.74 + d2 * 0.30 + d3 * 0.18)
+               + vec3(1.0, 0.98, 0.95) * s1
+               + vec3(0.75, 0.88, 1.0) * (s2 + fres);
+      gl_FragColor = vec4(col, uAlpha);
+    }`;
+
+  const gridVs = `
+    attribute vec3 aPos;
+    uniform mat4 uMVP;
+    void main() { gl_Position = uMVP * vec4(aPos, 1.0); }`;
+  const gridFs = `
+    precision mediump float;
+    uniform vec4 uColor;
+    void main() { gl_FragColor = uColor; }`;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return sh;
+  }
+  function makeProg(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    return p;
+  }
+
+  const prog = makeProg(vsSrc, fsSrc);
+  const loc = {
+    aPos: gl.getAttribLocation(prog, 'aPos'),
+    aNrm: gl.getAttribLocation(prog, 'aNrm'),
+    uMVP: gl.getUniformLocation(prog, 'uMVP'),
+    uModel: gl.getUniformLocation(prog, 'uModel'),
+    uCamPos: gl.getUniformLocation(prog, 'uCamPos'),
+    uColor: gl.getUniformLocation(prog, 'uColor'),
+    uSpec: gl.getUniformLocation(prog, 'uSpec'),
+    uShininess: gl.getUniformLocation(prog, 'uShininess'),
+    uAlpha: gl.getUniformLocation(prog, 'uAlpha'),
+  };
+  const gProg = makeProg(gridVs, gridFs);
+  const gLoc = {
+    aPos: gl.getAttribLocation(gProg, 'aPos'),
+    uMVP: gl.getUniformLocation(gProg, 'uMVP'),
+    uColor: gl.getUniformLocation(gProg, 'uColor'),
+  };
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return arr.buffer;
+  }
+
+  // Upload all 16 CAD meshes to GPU
+  const meshes = window.CAD_ASSEMBLY.map(p => {
+    const posBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(b64ToBytes(p.pos)), gl.STATIC_DRAW);
+
+    const nrmBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, nrmBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Int8Array(b64ToBytes(p.nrm)), gl.STATIC_DRAW);
+
+    const idxBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+    const idxArr = p.u16 ? new Uint16Array(b64ToBytes(p.idx)) : new Uint32Array(b64ToBytes(p.idx));
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxArr, gl.STATIC_DRAW);
+
+    return {
+      name: p.name, group: p.group, single: p.single,
+      color: p.color, spec: p.spec, shininess: p.shininess,
+      posBuf, nrmBuf, idxBuf,
+      idxType: p.u16 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT,
+      count: idxArr.length, tris: p.tris,
+    };
+  });
+
+  // Subtle CAD reference floor grid at Y = -250 mm (doorway base)
+  const gridVerts = [];
+  const gSize = 700, gStep = 100, gY = -250;
+  for (let v = -gSize; v <= gSize; v += gStep) {
+    gridVerts.push(-gSize, gY, v, gSize, gY, v);
+    gridVerts.push(v, gY, -gSize, v, gY, gSize);
+  }
+  const gridBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(gridVerts), gl.STATIC_DRAW);
+
+  // Minimal 4x4 matrix math
+  function mat4Persp(fovy, aspect, near, far) {
+    const f = 1.0 / Math.tan(fovy / 2), nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, 2 * far * near * nf, 0
+    ]);
+  }
+  function mat4LookAt(eye, ctr, up) {
+    let zx = eye[0]-ctr[0], zy = eye[1]-ctr[1], zz = eye[2]-ctr[2];
+    let zl = Math.hypot(zx, zy, zz) || 1; zx/=zl; zy/=zl; zz/=zl;
+    let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+    let xl = Math.hypot(xx, xy, xz) || 1; xx/=xl; xy/=xl; xz/=xl;
+    let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+    return new Float32Array([
+      xx, yx, zx, 0,
+      xy, yy, zy, 0,
+      xz, yz, zz, 0,
+      -(xx*eye[0]+xy*eye[1]+xz*eye[2]),
+      -(yx*eye[0]+yy*eye[1]+yz*eye[2]),
+      -(zx*eye[0]+zy*eye[1]+zz*eye[2]),
+      1
+    ]);
+  }
+  function mat4Mul(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++)
+      for (let r = 0; r < 4; r++)
+        o[c*4+r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+    return o;
+  }
+  const IDENT = new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+
+  // Camera state with smooth animated transitions
+  const SCENES = {
+    full: {
+      target: [0, -10, 35], yaw: 0.42, pitch: 0.18, dist: 1220,
+      cap: 'Interactive 3D CAD — Full Doorway Assembly (16 bodies): 31.5″ doorway, existing bar + mounts, 26″ bracket spacing, 1″ Sch 40 pipe + 30° wings.'
+    },
+    weldment: {
+      target: [0, 58, 70], yaw: 0.46, pitch: 0.24, dist: 1020,
+      cap: 'Interactive 3D CAD — Welded Steel Pullup Riser Only: 0.250″ A36 brackets, 50×50 mm header pads, 1″ Sch 40 pipe cradles, and 30° wide-grip bar.'
+    },
+    bracket: {
+      target: [330.2, 55, 42], yaw: -0.78, pitch: 0.26, dist: 330,
+      cap: 'Interactive 3D CAD — Single Bracket Sub-Assembly: inspect the 52×22 mm lightening slot, Ø22 mm belly hole, tab-and-slot header pad, and welded 1″ Sch 40 cradle.'
+    }
+  };
+
+  let curScene = 'full';
+  let photoMode = false;
+  let autoSpin = false;
+  let ghostDoorway = false;
+  let cam = { target: [...SCENES.full.target], yaw: SCENES.full.yaw, pitch: SCENES.full.pitch, dist: SCENES.full.dist };
+  let goal = { target: [...SCENES.full.target], yaw: SCENES.full.yaw, pitch: SCENES.full.pitch, dist: SCENES.full.dist };
+
+  function setScene(key) {
+    photoMode = false;
+    canvas.style.display = 'block';
+    photoView.style.display = 'none';
+    hudHint.style.display = 'block';
+    hudStats.style.display = 'block';
+    camControls.style.opacity = '1';
+    curScene = key;
+    const s = SCENES[key];
+    goal = { target: [...s.target], yaw: s.yaw, pitch: s.pitch, dist: s.dist };
+    heroCap.innerHTML = `<span>${s.cap}</span>`;
+    updateStatsBadge();
+  }
+
+  function updateStatsBadge() {
+    let bodies = 0, tris = 0;
+    for (const m of meshes) {
+      if (!isVisible(m)) continue;
+      bodies++; tris += m.tris;
+    }
+    hudStats.textContent = `WebGL 3D · ${bodies} Bodies · ${tris.toLocaleString()} Tris`;
+  }
+
+  function isVisible(m) {
+    if (curScene === 'full') return true;
+    if (curScene === 'weldment') return m.group === 'weldment';
+    if (curScene === 'bracket') return m.single;
+    return true;
+  }
+
+  // Scene & Photo tabs
+  document.querySelectorAll('[data-scene]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-scene], [data-photo]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setScene(btn.dataset.scene);
+    });
+  });
+  document.querySelectorAll('[data-photo]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-scene], [data-photo]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      photoMode = true;
+      canvas.style.display = 'none';
+      photoView.src = btn.dataset.photo;
+      photoView.style.display = 'block';
+      hudHint.style.display = 'none';
+      hudStats.style.display = 'none';
+      camControls.style.opacity = '0.35';
+      heroCap.innerHTML = '<span>Real doorway test-fit photo showing the full-thickness 0.25″ 3D-printed bracket, header pad, and 20 mm 1″ pipe cradle mockup seated on the Ø24.4 mm pullup bar.</span>';
+    });
+  });
+
+  // Camera presets
+  document.querySelectorAll('[data-cam]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (photoMode) return;
+      const c = btn.dataset.cam;
+      const base = SCENES[curScene];
+      goal.target = [...base.target];
+      goal.dist = base.dist;
+      if (c === 'iso')   { goal.yaw = base.yaw; goal.pitch = base.pitch; }
+      if (c === 'front') { goal.yaw = 0; goal.pitch = 0.04; }
+      if (c === 'side')  { goal.yaw = curScene === 'bracket' ? -Math.PI/2 : Math.PI/2; goal.pitch = 0.02; }
+      if (c === 'top')   { goal.yaw = 0; goal.pitch = 1.48; }
+      if (c === 'back')  { goal.yaw = Math.PI; goal.pitch = 0.14; }
+    });
+  });
+
+  const btnSpin = document.getElementById('btn-spin');
+  btnSpin.addEventListener('click', () => {
+    autoSpin = !autoSpin;
+    btnSpin.classList.toggle('active', autoSpin);
+    btnSpin.textContent = `Auto-Spin: ${autoSpin ? 'On' : 'Off'}`;
+  });
+
+  const btnGhost = document.getElementById('btn-ghost');
+  btnGhost.addEventListener('click', () => {
+    ghostDoorway = !ghostDoorway;
+    btnGhost.classList.toggle('active', ghostDoorway);
+    btnGhost.textContent = `Doorway X-Ray: ${ghostDoorway ? 'On' : 'Off'}`;
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (!photoMode) setScene(curScene);
+  });
+
+  document.getElementById('btn-fullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) viewerCard.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  // Pointer & Wheel controls (orbit, pan, zoom, pinch)
+  let dragMode = null, lastX = 0, lastY = 0;
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('mousedown', e => {
+    dragMode = (e.button === 2 || e.button === 1 || e.shiftKey) ? 'pan' : 'orbit';
+    lastX = e.clientX; lastY = e.clientY;
+    if (autoSpin) { autoSpin = false; btnSpin.classList.remove('active'); btnSpin.textContent = 'Auto-Spin: Off'; }
+  });
+  window.addEventListener('mouseup', () => dragMode = null);
+  window.addEventListener('mousemove', e => {
+    if (!dragMode || photoMode) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (dragMode === 'orbit') {
+      goal.yaw -= dx * 0.0075;
+      goal.pitch = Math.max(-1.52, Math.min(1.52, goal.pitch + dy * 0.0075));
+    } else {
+      const panScale = goal.dist * 0.0014;
+      const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+      const sp = Math.sin(cam.pitch), cp = Math.cos(cam.pitch);
+      // Right vector: (cy, 0, -sy), Up vector: (-sy*sp, cp, -cy*sp)
+      goal.target[0] += (-dx * cy + dy * -sy * sp) * panScale;
+      goal.target[1] += (dy * cp) * panScale;
+      goal.target[2] += (dx * sy + dy * -cy * sp) * panScale;
+    }
+  });
+  canvas.addEventListener('wheel', e => {
+    if (photoMode) return;
+    e.preventDefault();
+    const factor = Math.exp(e.deltaY * 0.0011);
+    goal.dist = Math.max(95, Math.min(2800, goal.dist * factor));
+  }, { passive: false });
+  canvas.addEventListener('dblclick', () => { if (!photoMode) setScene(curScene); });
+
+  // Touch support (1-finger spin, 2-finger pinch zoom)
+  let pinchDist = 0;
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      dragMode = 'orbit'; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      dragMode = 'pinch';
+      pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchmove', e => {
+    if (photoMode) return;
+    if (e.touches.length === 1 && dragMode === 'orbit') {
+      const dx = e.touches[0].clientX - lastX, dy = e.touches[0].clientY - lastY;
+      lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+      goal.yaw -= dx * 0.008;
+      goal.pitch = Math.max(-1.52, Math.min(1.52, goal.pitch + dy * 0.008));
+    } else if (e.touches.length === 2 && dragMode === 'pinch') {
+      const nd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) goal.dist = Math.max(95, Math.min(2800, goal.dist * (pinchDist / nd)));
+      pinchDist = nd;
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchend', () => dragMode = null);
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(canvas.clientWidth * dpr);
+    const h = Math.floor(canvas.clientHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+    }
+  }
+
+  function drawMesh(m, alpha) {
+    gl.uniform3fv(loc.uColor, m.color);
+    gl.uniform1f(loc.uSpec, m.spec);
+    gl.uniform1f(loc.uShininess, m.shininess);
+    gl.uniform1f(loc.uAlpha, alpha);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.posBuf);
+    gl.enableVertexAttribArray(loc.aPos);
+    gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.nrmBuf);
+    gl.enableVertexAttribArray(loc.aNrm);
+    gl.vertexAttribPointer(loc.aNrm, 3, gl.BYTE, true, 0, 0);
+
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.idxBuf);
+    gl.drawElements(gl.TRIANGLES, m.count, m.idxType, 0);
+  }
+
+  function render() {
+    requestAnimationFrame(render);
+    if (photoMode) return;
+    resize();
+    if (autoSpin) goal.yaw += 0.0055;
+
+    // Smooth camera damping
+    const k = 0.16;
+    cam.yaw += (goal.yaw - cam.yaw) * k;
+    cam.pitch += (goal.pitch - cam.pitch) * k;
+    cam.dist += (goal.dist - cam.dist) * k;
+    cam.target[0] += (goal.target[0] - cam.target[0]) * k;
+    cam.target[1] += (goal.target[1] - cam.target[1]) * k;
+    cam.target[2] += (goal.target[2] - cam.target[2]) * k;
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+
+    const eye = [
+      cam.target[0] + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw),
+      cam.target[1] + cam.dist * Math.sin(cam.pitch),
+      cam.target[2] + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw),
+    ];
+    const proj = mat4Persp(38 * Math.PI / 180, canvas.width / Math.max(1, canvas.height), 5, 8000);
+    const view = mat4LookAt(eye, cam.target, [0, 1, 0]);
+    const mvp = mat4Mul(proj, view);
+
+    // Draw reference floor grid in full assembly view
+    if (curScene === 'full') {
+      gl.useProgram(gProg);
+      gl.uniformMatrix4fv(gLoc.uMVP, false, mvp);
+      gl.uniform4f(gLoc.uColor, 0.22, 0.30, 0.42, 0.45);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
+      gl.enableVertexAttribArray(gLoc.aPos);
+      gl.vertexAttribPointer(gLoc.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.LINES, 0, gridVerts.length / 3);
+      gl.disable(gl.BLEND);
+    }
+
+    // Draw opaque meshes first
+    gl.useProgram(prog);
+    gl.uniformMatrix4fv(loc.uMVP, false, mvp);
+    gl.uniformMatrix4fv(loc.uModel, false, IDENT);
+    gl.uniform3fv(loc.uCamPos, eye);
+
+    const transparent = [];
+    for (const m of meshes) {
+      if (!isVisible(m)) continue;
+      if (ghostDoorway && m.group === 'doorway') {
+        transparent.push(m);
+      } else {
+        drawMesh(m, 1.0);
+      }
+    }
+
+    // Draw ghost/X-ray doorway pass with depth-write off
+    if (transparent.length) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.depthMask(false);
+      for (const m of transparent) drawMesh(m, 0.26);
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    }
+  }
+
+  updateStatsBadge();
+  render();
+})();
+
+// 2. Parts Explorer
+const PARTS = [
+  {
+    id: 'bracket',
+    name: '0.250″ Pullup Riser Bracket',
+    qty: 'QTY 2',
+    sub: 'HRPO A36 Mild Steel · Laser Cut',
+    img: 'assets/lightened_bracket_profile.png',
+    desc: 'Monolithic 1/4″ mild steel structural arm with a 52×22 mm neutral-axis lightening slot, Ø22 mm belly anchor hole (carabiner/band ready), recessed male top weld tab, flat bottom transition, and Ø33.8 mm bar-cradle notch.',
+    specs: [
+      ['Material', 'HRPO A36 / 1008 Mild Steel'],
+      ['Thickness', '0.250″ (6.35 mm)'],
+      ['Overall Size', '240.7 × 126.9 mm (9.48 × 5.00″)'],
+      ['Pipe Bore', 'Ø34.20 mm (1″ Sch 40 + 0.8 mm fit)'],
+      ['Bar Cradle Notch', 'Ø33.80 mm (1″ Sch 40 + 0.4 mm weld)'],
+      ['Weight (each)', '523 g (1.15 lb)'],
+    ]
+  },
+  {
+    id: 'pad',
+    name: 'Slotted Header Spreader Pad',
+    qty: 'QTY 2',
+    sub: '0.250″ Mild Steel · Tab-and-Slot',
+    img: 'assets/header_pad_iso.png',
+    desc: 'Laser-cut 50×50 mm steel bearing pad with a centered 6.60×20.25 mm slot that locks onto the bracket’s top tab (0.5 mm weld recess for flush plug weld). Cuts wooden header bearing stress by 10×.',
+    specs: [
+      ['Material', 'HRPO A36 / 1008 Mild Steel'],
+      ['Size', '50.0 × 50.0 × 6.35 mm (1.97″ sq)'],
+      ['Mating Slot', '6.60 × 20.25 mm (+0.25 mm clearance)'],
+      ['Corner Radius', '5.0 mm (paint-friendly)'],
+      ['Wood Pressure @ 400 lb', '0.84 MPa (121 psi — 6× below pine limit)'],
+      ['Weight (each)', '117 g (0.26 lb)'],
+    ]
+  },
+  {
+    id: 'cradle',
+    name: 'Welded 1″ Sch 40 Bar Cradle',
+    qty: 'QTY 2',
+    sub: 'Cut from Pullup Pipe Scrap · $0',
+    img: 'assets/bracket_subassembly_iso.png',
+    desc: 'Two 20 mm (0.80″) wide 150° half-pipe arcs cut from leftover 1″ Sch 40 pipe and welded into the bracket notches. Spreads the ~3,000 N fulcrum load 3.15× wider across the doorway bar and leaves ~1.1 mm radial room for adhesive rubber.',
+    specs: [
+      ['Source Stock', '1″ Sch 40 Steel Pipe scrap'],
+      ['Outer / Inner Dia', 'Ø33.40 mm OD / Ø26.64 mm ID'],
+      ['Width Along Bar', '20.0 mm (0.80″) — clears mounts by 1.85 mm'],
+      ['Clearance to Ø24.4 Bar', '1.12 mm radial (ideal for 1 mm rubber)'],
+      ['Bar Pressure Drop', '19 MPa → 6 MPa (3.15× reduction)'],
+      ['Weight (each)', '21 g (0.05 lb)'],
+    ]
+  },
+  {
+    id: 'pipe',
+    name: '1″ Sch 40 Bar + 30° Wide-Grip Wings',
+    qty: '1 SET',
+    sub: '1.315″ OD × 0.133″ Wall Black Pipe',
+    img: 'assets/hero_assembly_iso.png',
+    desc: 'Standard hardware-store 1″ Schedule 40 steel pipe (1.315″ ergonomic grip diameter — identical to commercial gym bars). Slides through both coaxial bracket bores with 7″ wide-grip wings mitered 30° downward on each end.',
+    specs: [
+      ['Pipe Spec', 'ASTM A53 / A500 1″ Sch 40 Steel'],
+      ['Dimensions', '1.315″ (33.4 mm) OD × 0.133″ wall'],
+      ['Center Span', '28.0″ total (26.0″ bracket-to-bracket)'],
+      ['Wide-Grip Wings', '7.0″ each side @ 30° down (15° miters)'],
+      ['Total Pipe Needed', '~44″ (1 standard 4 ft or 6 ft stick)'],
+      ['Pipe Weight', '~6.7 lb (3.04 kg)'],
+    ]
+  }
+];
+
+const partListEl = document.getElementById('part-list');
+const partDetailEl = document.getElementById('part-detail');
+function renderPart(id) {
+  const p = PARTS.find(x => x.id === id);
+  document.querySelectorAll('.part-btn').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  partDetailEl.innerHTML = `
+    <div class="part-img-box"><img src="${p.img}" alt="${p.name}" /></div>
+    <div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+        <h3 style="font-size:1.2rem;">${p.name}</h3>
+        <span class="pill">${p.qty}</span>
+      </div>
+      <p style="color:var(--muted); font-size:0.88rem; margin-top:0.5rem;">${p.desc}</p>
+      <table class="spec-table">
+        ${p.specs.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}
+      </table>
+    </div>`;
+}
+PARTS.forEach((p, idx) => {
+  const btn = document.createElement('button');
+  btn.className = 'part-btn' + (idx === 0 ? ' active' : '');
+  btn.dataset.id = p.id;
+  btn.innerHTML = `<div class="part-btn-top"><span>${p.name}</span><span class="part-qty">${p.qty}</span></div><div class="part-btn-sub">${p.sub}</div>`;
+  btn.addEventListener('click', () => renderPart(p.id));
+  partListEl.appendChild(btn);
+});
+renderPart(PARTS[0].id);
+
+// 3. Interactive FEA Simulator (linearly scaled from exact 400 lb / 890 N per-bracket 2D FEA)
+const FEA_REF = {
+  // Reference @ 400 lb total (200 lb / 890 N per bracket) — welded multi-thickness FEA vs bare no-cradle FEA
+  cradle:   { peak: 53.9, throat: 45.2, belly: 32.7, arm: 39.9, disp: 0.145, barR: 3033, hdrR: 2143, barBear: 6.2,  hdrBear: 0.86, cradlePk: 19.8 },
+  nocradle: { peak: 71.6, throat: 53.8, belly: 43.3, arm: 38.2, disp: 0.159, barR: 3091, hdrR: 2201, barBear: 19.9, hdrBear: 0.88, cradlePk: null },
+};
+const YIELD = 250.0;
+let curLoad = 400;
+let curMode = 'cradle';
+let wipePct = 50;
+
+const loadSlider = document.getElementById('load-slider');
+const loadDisp = document.getElementById('load-display');
+const feaMetrics = document.getElementById('fea-metrics');
+const navSf = document.getElementById('nav-sf');
+const compareTop = document.getElementById('compare-top');
+const compareHandle = document.getElementById('compare-handle');
+const tagLeft = document.getElementById('tag-left');
+const tagRight = document.getElementById('tag-right');
+const modeNote = document.getElementById('mode-note');
+
+function colorForSF(sf) {
+  if (sf >= 3.0) return '#34d399';
+  if (sf >= 2.0) return '#fbbf24';
+  return '#f87171';
+}
+
+function updateFEA() {
+  const scale = curLoad / 400.0;
+  const totalN = Math.round(curLoad * 4.44822);
+  loadDisp.textContent = `${curLoad} lb (${totalN.toLocaleString()} N)`;
+  const d = FEA_REF[curMode === 'nocradle' ? 'nocradle' : 'cradle'];
+  const peak = d.peak * scale;
+  const throat = d.throat * scale;
+  const belly = d.belly * scale;
+  const arm = d.arm * scale;
+  const disp = d.disp * scale;
+  const barBear = d.barBear * scale;
+  const hdrBear = d.hdrBear * scale;
+  const sfPeak = YIELD / peak;
+  navSf.textContent = `SF ${sfPeak.toFixed(2)}× @ ${curLoad} lb`;
+
+  const rows = [
+    { name: 'Global Peak von Mises (Notch Rim)', val: `${peak.toFixed(1)} MPa`, pct: Math.min(100, peak / YIELD * 100), col: colorForSF(sfPeak), footL: `Safety Factor: ${sfPeak.toFixed(2)}×`, footR: `Yield: 250 MPa` },
+    { name: 'Concave Inner Throat (a1)', val: `${throat.toFixed(1)} MPa`, pct: Math.min(100, throat / YIELD * 100), col: colorForSF(YIELD / throat), footL: `Safety Factor: ${(YIELD/throat).toFixed(2)}×`, footR: `Peak Tension Zone` },
+    { name: 'Belly Hole (Ø22) & Arm Slot', val: `${belly.toFixed(1)} / ${arm.toFixed(1)} MPa`, pct: Math.min(100, belly / YIELD * 100), col: colorForSF(YIELD / belly), footL: `Hole SF: ${(YIELD/belly).toFixed(1)}× · Slot SF: ${(YIELD/arm).toFixed(1)}×`, footR: `Neutral Axis` },
+    { name: 'Doorway Bar Bearing Pressure', val: `${barBear.toFixed(1)} MPa`, pct: Math.min(100, barBear / 30 * 100), col: curMode === 'nocradle' ? '#fbbf24' : '#34d399', footL: curMode === 'nocradle' ? '6.35 mm steel edge on bar' : '20 mm welded cradle (3.15× lower)', footR: `R = ${Math.round(d.barR*scale)} N/side` },
+    { name: 'Wooden Header Pad Pressure', val: `${hdrBear.toFixed(2)} MPa`, pct: Math.min(100, hdrBear / 5.5 * 100), col: '#38bdf8', footL: `${Math.round(hdrBear * 145)} psi vs ~800 psi pine limit`, footR: `Tip Disp: ${disp.toFixed(2)} mm` },
+  ];
+
+  feaMetrics.innerHTML = rows.map(r => `
+    <div class="metric-card">
+      <div class="metric-head">
+        <span class="metric-name">${r.name}</span>
+        <span class="metric-num" style="color:${r.col}">${r.val}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${r.pct.toFixed(1)}%; background:${r.col};"></div></div>
+      <div class="metric-foot"><span>${r.footL}</span><span>${r.footR}</span></div>
+    </div>`).join('');
+
+  if (curMode === 'cradle') {
+    compareTop.style.clipPath = 'inset(0 0 0 0)';
+    compareHandle.style.display = 'none'; tagLeft.style.display = 'none'; tagRight.style.display = 'none';
+    modeNote.textContent = 'Showing welded 1″ Sch 40 half-pipe cradle (Ø33.8 mm notch) — 3.15× lower bearing stress on the doorway bar.';
+  } else if (curMode === 'nocradle') {
+    compareTop.style.clipPath = 'inset(0 100% 0 0)';
+    compareHandle.style.display = 'none'; tagLeft.style.display = 'none'; tagRight.style.display = 'none';
+    modeNote.textContent = 'Showing direct Ø25 mm bar notch (no pipe cradle) — nearly identical bracket stress, 3.15× higher edge load on the doorway bar.';
+  } else {
+    compareTop.style.clipPath = `inset(0 ${100 - wipePct}% 0 0)`;
+    compareHandle.style.display = 'block'; compareHandle.style.left = wipePct + '%';
+    tagLeft.style.display = 'block'; tagRight.style.display = 'block';
+    modeNote.textContent = 'Drag the ⇄ divider left/right to compare Cradle (left) vs No Cradle (right) on the exact same 0–80 MPa color scale.';
+  }
+}
+
+loadSlider.addEventListener('input', e => {
+  curLoad = parseInt(e.target.value, 10);
+  document.querySelectorAll('[data-load]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.load, 10) === curLoad));
+  updateFEA();
+});
+document.querySelectorAll('[data-load]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curLoad = parseInt(btn.dataset.load, 10);
+    loadSlider.value = curLoad;
+    document.querySelectorAll('[data-load]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateFEA();
+  });
+});
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    curMode = btn.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateFEA();
+  });
+});
+
+// Split wipe dragging
+const cBox = document.getElementById('compare-box');
+let dragging = false;
+function setWipe(clientX) {
+  const rect = cBox.getBoundingClientRect();
+  wipePct = Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) * 100));
+  updateFEA();
+}
+compareHandle.addEventListener('mousedown', () => dragging = true);
+window.addEventListener('mouseup', () => dragging = false);
+window.addEventListener('mousemove', e => { if (dragging && curMode === 'compare') setWipe(e.clientX); });
+compareHandle.addEventListener('touchstart', () => dragging = true, { passive: true });
+window.addEventListener('touchend', () => dragging = false);
+window.addEventListener('touchmove', e => { if (dragging && curMode === 'compare' && e.touches.length) setWipe(e.touches[0].clientX); }, { passive: true });
+cBox.addEventListener('click', e => { if (curMode === 'compare') setWipe(e.clientX); });
+updateFEA();
+
+// 4. Interactive BOM
+const BOM = [
+  { name: 'Pullup Riser Bracket (1″ Pipe)', spec: 'SendCutSend · 0.250″ HRPO A36 Steel', qty: 2, lb: 2.30, cost: 38.84, on: true, req: true },
+  { name: 'Slotted Header Spreader Pad', spec: 'SendCutSend · 0.250″ HRPO A36 Steel', qty: 2, lb: 0.52, cost: 12.90, on: true, req: true },
+  { name: '1″ Sch 40 Black Steel Pipe (4 ft)', spec: 'Home Depot / Lowe’s · 1.315″ OD × 0.133″ wall', qty: 1, lb: 6.70, cost: 18.00, on: true, req: false },
+  { name: 'Welded Half-Pipe Bar Cradles', spec: 'Cut 2× 0.80″ slices from leftover 1″ Sch 40 pipe', qty: 2, lb: 0.10, cost: 0.00, on: true, req: false },
+  { name: 'SendCutSend Linear Deburring', spec: 'Optional clean laser edge tumbling', qty: 4, lb: 0.00, cost: 8.00, on: false, req: false },
+  { name: 'Adhesive Neoprene Rubber Strip (1/16″)', spec: 'Door paint protection + bar cradle liner', qty: 1, lb: 0.05, cost: 9.00, on: true, req: false },
+  { name: '1″ Round Plastic Pipe End Plugs', spec: 'Clean capped wide-grip wing ends (pack)', qty: 2, lb: 0.04, cost: 6.00, on: true, req: false },
+];
+
+const bomBody = document.getElementById('bom-body');
+function renderBOM() {
+  let totCost = 0, totLb = 0;
+  bomBody.innerHTML = '';
+  BOM.forEach((item, idx) => {
+    if (item.on) { totCost += item.cost; totLb += item.lb; }
+    const tr = document.createElement('tr');
+    if (!item.on) tr.className = 'excluded';
+    tr.innerHTML = `
+      <td><input type="checkbox" ${item.on ? 'checked' : ''} ${item.req ? 'disabled' : ''} data-idx="${idx}" /></td>
+      <td><strong>${item.name}</strong></td>
+      <td style="color:var(--muted);">${item.spec}</td>
+      <td class="num">${item.qty}</td>
+      <td class="num">${item.lb > 0 ? item.lb.toFixed(2) + ' lb' : '—'}</td>
+      <td class="num">$${item.cost.toFixed(2)}</td>`;
+    bomBody.appendChild(tr);
+  });
+  bomBody.querySelectorAll('input').forEach(cb => {
+    cb.addEventListener('change', e => {
+      BOM[parseInt(e.target.dataset.idx, 10)].on = e.target.checked;
+      renderBOM();
+    });
+  });
+  document.getElementById('bom-total').textContent = `$${totCost.toFixed(2)}`;
+  document.getElementById('bom-weight').textContent = `${totLb.toFixed(2)} lb (${(totLb * 0.4536).toFixed(2)} kg)`;
+}
+renderBOM();
+
+// 5. Interactive Assembly Checklist
+const STEPS = [
+  { t: '1. 3D-Print Doorway Fit-Check Mockup', d: 'Print pullup_bracket_1in_pipe_0.25in.3mf, header_pad_0.25in.3mf, and bar_cradle_1in_pipe_20mm.3mf flat with zero supports. Test-fit the bracket, header pad, and 1″ half-pipe cradle mockup on your doorway bar and verify the 6° tilt mount.' },
+  { t: '2. Order Laser-Cut 0.250″ A36 Steel Parts', d: 'Upload sendcutsend_pullup_bracket_1in_pipe_0.25in.step (qty 2) and sendcutsend_header_pad_0.25in.step (qty 2) to SendCutSend in 0.250″ HRPO A36/1008 Mild Steel.' },
+  { t: '3. Cut 1″ Sch 40 Pipe, 15° Miters & Half-Pipe Cradles', d: 'Cut 28″ center bar with 15° miters on each end, two 7″ wide-grip wings with matching 15° miters, and two 20 mm (0.80″) slices split into 150° arcs for the bar cradles.' },
+  { t: '4. Weld Header Spreader Pads & Bar Cradles', d: 'Seat each 50×50 mm header pad onto the bracket’s top tab (self-squares automatically), plug-weld the top slot flush and fillet the underside. Center and tack/weld the 20 mm pipe cradles into the Ø33.8 mm notches.' },
+  { t: '5. Fixture & Weld Center Bar + 30° Wide-Grip Wings', d: 'Slide the 28″ center pipe through both Ø34.2 mm bores at 26.0″ bracket spacing. Verify both brackets sit coplanar and square on a flat bench, weld both sides around each bore, then weld the 30° wings.' },
+  { t: '6. Paint, Rubber Pads & Wing End Plugs', d: 'Degrease and spray satin black enamel or bedliner. Stick 1/16″–1/8″ neoprene rubber onto the top of both header pads and inside both bar cradles, press in 1″ wing plugs, and hang!' },
+];
+
+const asmEl = document.getElementById('asm-steps');
+const savedSteps = JSON.parse(localStorage.getItem('pullup_asm_steps') || '[]');
+function renderSteps() {
+  let doneCount = 0;
+  asmEl.innerHTML = '';
+  STEPS.forEach((s, idx) => {
+    const isDone = !!savedSteps[idx];
+    if (isDone) doneCount++;
+    const div = document.createElement('label');
+    div.className = 'step-card' + (isDone ? ' done' : '');
+    div.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''} data-i="${idx}" /><div><div class="step-title">${s.t}</div><div class="step-desc">${s.d}</div></div>`;
+    asmEl.appendChild(div);
+  });
+  asmEl.querySelectorAll('input').forEach(cb => {
+    cb.addEventListener('change', e => {
+      savedSteps[parseInt(e.target.dataset.i, 10)] = e.target.checked;
+      localStorage.setItem('pullup_asm_steps', JSON.stringify(savedSteps));
+      renderSteps();
+    });
+  });
+  const pct = Math.round((doneCount / STEPS.length) * 100);
+  document.getElementById('asm-pct').textContent = `${pct}% (${doneCount}/${STEPS.length})`;
+  document.getElementById('asm-bar').style.width = `${pct}%`;
+}
+renderSteps();
+</script>
+</body>
+</html>
